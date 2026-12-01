@@ -8,7 +8,7 @@ Este repositorio también es hogar para los **enlaces cortos** de la asociación
 
 ## Índice
 
-1. [Ecosistema Multi-Zone bajo `gdguhu.com`](#1-ecosistema-multi-zone-bajo-gdguhucom)
+1. [Ecosistema](#1-ecosistema)
 2. [Tecnologías e Integraciones](#2-tecnologías-e-integraciones)
 3. [Estructura de Archivos](#3-estructura-de-archivos)
 4. [Eventos automáticos de Bevy en la portada](#4-eventos-automáticos-de-bevy-en-la-portada)
@@ -28,19 +28,19 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
 | **`https://gdguhu.com`** | **`GDGoC-UHU-Gateway`** | Landing institucional en estilo oficial de Google, widget de Bevy y routing |
 | **`https://gdguhu.com/mantenimiento*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de mantenimiento, respetando estilos |
 | **`https://gdguhu.com/404*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de error 404, respetando estilos |
-| **`https://gdguhu.com/ig`**, **`/linkedin`**, **`/ctf`**, **`/evento`**… | **`GDGoC-UHU-Gateway`** | Redirecciones `HTTP 307` en `vercel.json`, redirección dinámica a Bevy en `middleware.js` |
+| **`https://gdguhu.com/ig`**, **`/instagram`**, **`/linkedin`**, **`/in`**, **`/comunidad`**, **`/bevy`**, **`/ctf`**, **`/ctfs`**, **`/ctfd`**, **`/badges`**, **`/certificados`**, **`/openbadges`**, **`/evento`**, **`/eventos`** | **`GDGoC-UHU-Gateway`** | Redirecciones `HTTP 307` en `vercel.json`, redirección dinámica a Bevy en `middleware.js` |
 | **`https://gdguhu.com/openbadges/*`**, **`/cert/*`**, **`/api/badges/*`**, **`/.well-known/did.json`** | **[`GDGoC-UHU-OpenBadges`](https://github.com/arixlariel/GDGoC-UHU-OpenBadges)** | Proyecto Vercel independiente (`gdgoc-uhu-openbadges`) montado de forma transparente vía `rewrites` en `vercel.json` con namespace propio de assets (`/_astro-ob/*`) |
-| **`https://gdguhu.com/cybertrainer`** | **[`GDGoC-UHU-CyberTrainer`](https://github.com/arixlariel/GDGoC-UHU-CTFd)** | Sistema de entrenamiento en CTFs mediante la competición, integrado vía una instancia altamente modificada del sistema CTFd junto a otras universidades|
+| **`https://gdguhu.com/cybertrainer`** | **[`GDGoC-UHU-CyberTrainer`](https://github.com/arixlariel/GDGoC-UHU-CyberTrainer)** | Sistema de entrenamiento en CTFs mediante la competición, integrado vía una instancia altamente modificada del sistema CTFd junto a otras universidades |
 
 ---
 
 ## 2. Tecnologías e Integraciones
 
 - **Vercel (Hosting, Multi-Zone Rewrites y Edge Routing Middleware)**:
-  - Despliegue atómico e inmutable sobre la red Edge global de Vercel (proyecto `gdgoc-uhu-web`), con certificados SSL automáticos para `gdguhu.com` y redirección `308` desde `www.gdguhu.com`.
+  - Despliegue atómico e inmutable sobre la red Edge global de Vercel (proyecto `gdgoc-uhu-gateway`), con certificados SSL automáticos para `gdguhu.com` y redirección `308` desde `www.gdguhu.com`.
   - **`vercel.json`**: define redirecciones cortas `HTTP 307`, `rewrites` Multi-Zone hacia Open Badges, cabeceras de seguridad (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) y caché inmutable de 1 año para assets estáticos.
   - **`middleware.js`** (`@vercel/functions`): ejecuta el proxy inverso de `/cybertrainer/*`, la redirección en vivo de `/evento` hacia Bevy y el interruptor de modo mantenimiento global/por sección.
-  - **Vercel Web Analytics & Speed Insights**: telemetría sin cookies (RGPD-friendly) y medición real de *Core Web Vitals* unificada en el panel de `gdgoc-uhu-web` para todo `gdguhu.com` (portada, Open Badges y Cyber Trainer).
+  - **Vercel Web Analytics & Speed Insights**: telemetría sin cookies (RGPD-friendly) y medición real de *Core Web Vitals* unificada en el panel de `gdgoc-uhu-gateway` para todo `gdguhu.com` (portada, Open Badges y Cyber Trainer).
 - **Cloudflare (DNS-only + Email Routing + DMARC)**:
   - Gestión autoritativa del dominio `gdguhu.com` en modo *DNS-only* (nube gris apuntando a Vercel y a `origin-ctf.gdguhu.com`), garantizando acceso directo sin interferencias de bloqueos IP compartidos.
   - **Cloudflare Email Routing** activado para reenviar cualquier correo enviado o respondido a `certificados@gdguhu.com` directamente a la bandeja oficial `gdgoc.huelva@gmail.com`.
@@ -61,7 +61,7 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
 ## 3. Estructura de Archivos
 
 ```text
-Web/
+Gateway/
 ├── .github/
 │   └── workflows/
 │       ├── deploy.yml                   <-- CI/CD a Vercel + cron diario 00:00 y 15:00 CET
@@ -140,7 +140,7 @@ Cada sección del ecosistema dispone de una tarjeta panorámica **Open Graph `12
 Si el servidor CTFd origen (`origin-ctf.gdguhu.com`) tarda más de 12 segundos, no responde o devuelve `502`/`503`/`504`, `middleware.js` intercepta la respuesta automáticamente y muestra la página de mantenimiento Cyber (`HTTP 503`, `Retry-After: 120`) o una respuesta JSON `503` para llamadas `/cybertrainer/api/*`.
 
 ### --- Activación manual desde Vercel (`MAINTENANCE_MODE`)
-En **Vercel → Proyecto `gdgoc-uhu-web` → Settings → Environment Variables**, basta configurar la variable `MAINTENANCE_MODE`:
+En **Vercel → Proyecto `gdgoc-uhu-gateway` → Settings → Environment Variables**, basta configurar la variable `MAINTENANCE_MODE`:
 
 - `all`: pone toda la web en mantenimiento respetando cada estilo y candado.
 - `hub`, `openbadges` o `cybertrainer` (o combinados separados por coma, ej. `openbadges,cybertrainer`): pausa únicamente las secciones indicadas.
@@ -160,12 +160,12 @@ Comportamiento visual respetado en cada apartado:
 ### --- Secretos requeridos en GitHub Actions (`Settings -> Secrets and variables -> Actions`)
 - `VERCEL_TOKEN`: token de despliegue de Vercel.
 - `VERCEL_ORG_ID`: identificador del equipo/cuenta en Vercel.
-- `VERCEL_PROJECT_ID`: identificador del proyecto `gdgoc-uhu-web` en Vercel.
+- `VERCEL_PROJECT_ID`: identificador del proyecto `gdgoc-uhu-gateway` en Vercel.
 - `RESEND_API_KEY`: clave de API de Resend para enviar alertas de caída y recuperación del monitor de disponibilidad.
 
 ### --- Despliegue local o publicación
 ```bash
-git clone https://github.com/arixlariel/GDGoC-UHU-Web.git
+git clone https://github.com/arixlariel/GDGoC-UHU-Gateway.git
 npm install
 npm run dev
 ```
