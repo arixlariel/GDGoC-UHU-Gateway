@@ -1,6 +1,6 @@
 # GDGoC Universidad de Huelva — Gateway
 
-Bienvenido al **repositorio principal** de nuestra web! Este proyecto aloja la portada institucional, la cual actúa a modo de gateway al redirigir el resto de apartados con funciones más específicas y complejas. La landing cuenta con un **widget** custom sincronizado con nuestra web de **comunidad** en Bevy[https://gdg.community.dev/gdg-on-campus-huelva-university-huelva-spain], desde la que extrae información y pone siempre en display los detalles sobre nuestros próximos eventos.
+Bienvenido al **repositorio principal** de nuestra web! Este proyecto aloja la portada institucional, la cual actúa a modo de gateway al redirigir el resto de apartados con funciones más específicas y complejas. La landing cuenta con un **widget** custom sincronizado con nuestra **web de comunidad** en [Bevy](https://gdg.community.dev/gdg-on-campus-huelva-university-huelva-spain), desde la que extrae información y pone siempre en display los detalles sobre nuestros próximos eventos.
 
 Este repositorio también es hogar para los **enlaces cortos** de la asociación, las **páginas de error** (404), las **páginas de mantenimiento** para todos los estilos visuales y la integración de tarjetas con **Open Graph** para redes de texto.
 
@@ -28,9 +28,9 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
 | **`https://gdguhu.com`** | **`GDGoC-UHU-Gateway`** | Landing institucional en estilo oficial de Google, widget de Bevy y routing |
 | **`https://gdguhu.com/mantenimiento*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de mantenimiento, respetando estilos |
 | **`https://gdguhu.com/404*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de error 404, respetando estilos |
-| **`https://gdguhu.com/ig`**, **`/linkedin`**, **`/ctf`**, **`/evento`**… | **`GDGoC-UHU-Web`** *(este repositorio)* | Redirecciones `HTTP 307` en `vercel.json` y redirección dinámica a Bevy en `middleware.js` |
+| **`https://gdguhu.com/ig`**, **`/linkedin`**, **`/ctf`**, **`/evento`**… | **`GDGoC-UHU-Gateway`** | Redirecciones `HTTP 307` en `vercel.json`, redirección dinámica a Bevy en `middleware.js` |
 | **`https://gdguhu.com/openbadges/*`**, **`/cert/*`**, **`/api/badges/*`**, **`/.well-known/did.json`** | **[`GDGoC-UHU-OpenBadges`](https://github.com/arixlariel/GDGoC-UHU-OpenBadges)** | Proyecto Vercel independiente (`gdgoc-uhu-openbadges`) montado de forma transparente vía `rewrites` en `vercel.json` con namespace propio de assets (`/_astro-ob/*`) |
-| **`https://gdguhu.com/cybertrainer`** | **[`GDGoC-UHU-CTFd`](https://github.com/arixlariel/GDGoC-UHU-CTFd)** | Sistema de entrenamiento en CTFs mediante la competición, integrado vía una instancia altamente modificada del sistema CTFd junto a otras universidades|
+| **`https://gdguhu.com/cybertrainer`** | **[`GDGoC-UHU-CyberTrainer`](https://github.com/arixlariel/GDGoC-UHU-CTFd)** | Sistema de entrenamiento en CTFs mediante la competición, integrado vía una instancia altamente modificada del sistema CTFd junto a otras universidades|
 
 ---
 
