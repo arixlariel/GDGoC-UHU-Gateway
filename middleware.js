@@ -161,7 +161,7 @@ async function renderMaintenanceResponse(url, scope, isApiRequest = false) {
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store',
-          'Retry-After': '120',
+          'Retry-After': '50',
           'Strict-Transport-Security': 'max-age=31536000',
           'X-Content-Type-Options': 'nosniff',
         },
@@ -187,7 +187,7 @@ async function renderMaintenanceResponse(url, scope, isApiRequest = false) {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
-          'Retry-After': '120',
+          'Retry-After': '50',
           'X-Robots-Tag': 'noindex, nofollow',
           'Strict-Transport-Security': 'max-age=31536000',
           'X-Content-Type-Options': 'nosniff',
@@ -204,7 +204,7 @@ async function renderMaintenanceResponse(url, scope, isApiRequest = false) {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Retry-After': '120',
+      'Retry-After': '50',
       'X-Robots-Tag': 'noindex, nofollow',
       'Strict-Transport-Security': 'max-age=31536000',
       'X-Content-Type-Options': 'nosniff',
@@ -454,13 +454,13 @@ export default async function middleware(request) {
       if (isOpenBadges && (allMaint || maintScopes.has('openbadges'))) {
         return renderMaintenanceResponse(url, 'openbadges', false);
       }
-      if (isHub && (allMaint || maintScopes.has('gateway') || maintScopes.has('hub'))) {
+      if (isHub && (allMaint || maintScopes.has('gateway'))) {
         return renderMaintenanceResponse(url, 'gateway', false);
       }
     }
   }
 
-  // Las rutas estáticas del hub y Open Badges pasan directamente al CDN
+  // Las rutas estáticas de la portada y Open Badges pasan directamente al CDN
   if (!isCyber) {
     return next();
   }

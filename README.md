@@ -13,7 +13,8 @@ Este repositorio también es hogar para los **enlaces cortos** de la asociación
 3. [Estructura de Archivos](#3-estructura-de-archivos)
 4. [Widget de Bevy](#4-widget-de-bevy)
 5. [Protección ante caídas y modo mantenimiento](#5-protección-ante-caídas-y-modo-mantenimiento)
-6. [Secretos y Despliegue](#6-secretos-y-despliegue)
+6. [SEO, posicionamiento y analítica](#6-seo-posicionamiento-y-analítica)
+7. [Secretos y despliegue](#7-secretos-y-despliegue)
 
 ---
 
@@ -66,37 +67,42 @@ Gateway/
 │       ├── deploy.yml                   <-- CI/CD a Vercel + Cron diario a las 00:00 y 15:00 CET
 │       └── uptime-monitor.yml           <-- Monitor de disponibilidad cada 30 min con alertas Resend
 ├── public/
-│   ├── favicon.* / apple-touch-icon.png <-- Iconos del portal oficial gdguhu.com
-│   ├── robots.txt                       <-- Directivas SEO y referencia al sitemap global
-│   └── images/                          <-- Logotipos oficiales optimizados del GDGoC UHU
+│   ├── images/                          <-- Logotipos oficiales optimizados del GDGoC UHU
+│   ├── apple-touch-icon.png / favicon.* <-- Iconos del portal oficial gdguhu.com
+│   └── robots.txt                       <-- Directivas SEO y referencia al sitemap global
 ├── scripts/
-│   ├── generate-og-images.mjs           <-- Genera /og/hub.png y /og/cybertrainer.png (1200×630)
-│   └── check-uptime.mjs                 <-- Comprobación HTTP con reintentos, anti-spam y alertas Resend
+│   ├── check-uptime.mjs                 <-- Comprobación HTTP con reintentos, anti-spam y alertas Resend
+│   └── generate-og-images.mjs           <-- Genera /og/hub.png y /og/cybertrainer.png (1200×630)
 ├── src/
 │   ├── components/
-│   │   ├── Header.astro                 <-- Cabecera unificada (SSOT) con `<theme-switcher>`
 │   │   ├── Footer.astro                 <-- Pie unificado (SSOT) con hiperenlaces
+│   │   ├── Header.astro                 <-- Cabecera unificada (SSOT) con <theme-switcher>
 │   │   └── MaintenanceCard.astro        <-- Tarjeta común para las 3 vistas de mantenimiento
 │   ├── config/
 │   │   └── site.ts                      <-- Configuración centralizada de rutas, redes y LinkedIn
 │   ├── layouts/
-│   │   └── BaseLayout.astro             <-- Layout maestro (SSOT) con 5 estilos + Configuración SEO, Open Graph y print
-│   ├── styles/
-│   │   └── global.css                   <-- Configuración CSS-first de Tailwind CSS 4 (`@theme`)
+│   │   └── BaseLayout.astro             <-- Layout maestro (SSOT) con 5 estilos + SEO, Open Graph y print
 │   ├── pages/
-│   │   ├── index.astro                  <-- Portada principal (https://gdguhu.com/) + `<bevy-event-widget>`
+│   │   ├── mantenimiento/
+│   │   │   ├── cybertrainer.astro       <-- Mantenimiento de Cyber Trainer (estilo Cyber)
+│   │   │   ├── index.astro              <-- Mantenimiento de portada (estilo Google)
+│   │   │   └── openbadges.astro         <-- Mantenimiento de Open Badges (estilo guardado)
 │   │   ├── 404.astro                    <-- Página global 404 con buscador de certificados
-│   │   ├── sitemap.xml.ts               <-- Sitemap global (sincronizado con Open Badges)
-│   │   └── mantenimiento/
-│   │       ├── index.astro              <-- Mantenimiento de portada (estilo Google)
-│   │       ├── openbadges.astro         <-- Mantenimiento de Open Badges (estilo guardado)
-│   │       └── cybertrainer.astro       <-- Mantenimiento de Cyber Trainer (estilo Cyber)
-│   └── utils/
-│       └── bevyEvents.ts                <-- Cliente y formateador de eventos públicos de Bevy
+│   │   ├── index.astro                  <-- Portada principal (https://gdguhu.com/) + <bevy-event-widget>
+│   │   └── sitemap.xml.ts               <-- Sitemap global (sincronizado con Open Badges)
+│   ├── styles/
+│   │   └── global.css                   <-- Configuración CSS-first de Tailwind CSS 4 (@theme)
+│   ├── utils/
+│   │   └── bevyEvents.ts                <-- Cliente y formateador de eventos públicos de Bevy
+│   └── env.d.ts                         <-- Declaraciones de tipos de Astro
+├── .gitignore                           <-- Archivos y artefactos excluidos de Git
+├── LICENSE                              <-- Licencia del repositorio
+├── README.md                            <-- Documentación principal del proyecto
+├── astro.config.mjs                     <-- Configuración Astro 5 + @tailwindcss/vite
 ├── middleware.js                        <-- Edge Routing Middleware (proxy CTFd, /evento, mantenimiento)
-├── vercel.json                          <-- Enlaces cortos 307, rewrites Multi-Zone y cabeceras
-├── astro.config.mjs                     <-- Configuración Astro 5 + `@tailwindcss/vite`
-└── package.json                         <-- Dependencias y script `npm run build`
+├── package.json                         <-- Dependencias y script npm run build
+├── tsconfig.json                        <-- Configuración de TypeScript y alias @/*
+└── vercel.json                          <-- Enlaces cortos 307, rewrites Multi-Zone y cabeceras
 ```
 
 ---
@@ -126,7 +132,18 @@ En **Vercel → `gdgoc-uhu-gateway` → Settings → Environment Variables**, se
 
 ---
 
-## 6. Secretos y despliegue
+## 6. SEO, posicionamiento y analítica
+
+Toda la estrategia de posicionamiento e indexación de `gdguhu.com` se centraliza desde este repositorio para que Google y las redes sociales interpreten el ecosistema como un único portal coherente:
+
+- **Metadatos, URL canónica y datos estructurados (`Schema.org`)**: `BaseLayout.astro` inyecta en todas las páginas `<title>`, `description`, `<link rel="canonical">`, directivas `robots` (`index, follow, max-image-preview:large`) y un grafo **JSON-LD** (`EducationalOrganization` + `WebSite`) que vincula el dominio con nuestras páginas oficiales de Bevy, LinkedIn e Instagram. En `/cybertrainer/*`, `middleware.js` inyecta además el `<link rel="canonical">` y el idioma (`lang`) al vuelo en el HTML de CTFd
+- **Sitemap unificado (`sitemap.xml`) y `robots.txt`**: `src/pages/sitemap.xml.ts` genera en cada compilación (y en el cron diario) un mapa global para `gdguhu.com` con la portada, `/openbadges/`, `/cybertrainer/` y únicamente los certificados públicos de la vitrina obtenidos desde `/api/badges/showcase.json`. `public/robots.txt` habilita el rastreo y enlaza directamente a `https://gdguhu.com/sitemap.xml`
+- **Control de indexación y privacidad (`noindex`)**: Las pantallas de mantenimiento (`/mantenimiento/*`), la redirección dinámica `/evento` (`X-Robots-Tag: noindex, nofollow`) y los certificados individuales de asistentes fuera de la vitrina pública llevan `noindex` para proteger datos personales y evitar indexar vistas temporales. Además, `www.gdguhu.com` redirige con `HTTP 308` permanente a `https://gdguhu.com` para consolidar la autoridad en un único dominio
+- **Open Graph (`1200×630`) y rendimiento (*Core Web Vitals*)**: Cada sección expone etiquetas `og:*` y `twitter:card` (`summary_large_image`) con tarjetas PNG optimizadas (< 120 KB), combinadas con HTML estático pre-renderizado, estilos inline, fuentes no bloqueantes, caché inmutable de 1 año para assets y telemetría real sin cookies mediante **Vercel Web Analytics & Speed Insights**
+
+---
+
+## 7. Secretos y despliegue
 
 ### Secretos requeridos en GitHub Actions
 - `VERCEL_TOKEN`: Token de despliegue de Vercel
