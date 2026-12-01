@@ -38,7 +38,7 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
 - **Cloudflare (DNS-only, Email Routing y DMARC)**
   - Gestión autoritativa del dominio `gdguhu.com` en modo DNS-only, garantizando acceso directo sin interferencias de bloqueos por IP compartidas (La Liga)
   - **Email Routing**: Redirige los envíos y respuestas recibidos en `certificados@gdguhu.com` directamente a la bandeja de `gdgoc.huelva@gmail.com`
-  - Registro **DMARC** (`_dmarc.gdguhu.com`) publicado en DNS para blindar la suplantación del dominio
+  - Registro **DMARC** (`_dmarc.gdguhu.com`) publicado en DNS para evitar la suplantación del dominio
 - **Vercel (Hosting, Multi-Zone Rewrites y Edge Routing Middleware)**
   - Despliegue atómico sobre la red Edge global de Vercel, con certificados SSL automáticos para `gdguhu.com` y redirección `308` desde `www.gdguhu.com`
   - **`vercel.json`**: Define las redirecciones cortas `HTTP 307`, los `rewrites` Multi-Zone, las cabeceras de seguridad y la caché inmutable de 1 año para assets estáticos
