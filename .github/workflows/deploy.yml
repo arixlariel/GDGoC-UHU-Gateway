@@ -1,4 +1,4 @@
-name: Deploy GDGoC UHU Web (gdguhu.com) to Vercel
+name: Deploy GDGoC UHU Gateway (gdguhu.com) to Vercel
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Descargar configuración de proyecto Vercel (gdgoc-uhu-web)
+      - name: Descargar configuración de proyecto Vercel (gdgoc-uhu-gateway)
         run: npx --yes vercel@latest pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
 
       - name: Compilar portal web Astro (OG 1200x630 + Bevy + Multi-Zone Middleware) para Vercel
