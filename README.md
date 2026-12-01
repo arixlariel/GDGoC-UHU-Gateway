@@ -25,12 +25,12 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
 
 | Ruta | Repositorio | Descripción |
 | :--- | :--- | :--- |
-| **`https://gdguhu.com`** | **`GDGoC-UHU-Gateway`** | Landing institucional en estilo oficial de Google, widget de Bevy y routing |
-| **`https://gdguhu.com/mantenimiento*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de mantenimiento, respetando estilos |
-| **`https://gdguhu.com/404*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de error 404, respetando estilos |
-| **`https://gdguhu.com/ig`**, **`/instagram`**, **`/linkedin`**, **`/in`**, **`/comunidad`**, **`/bevy`**, **`/ctf`**, **`/ctfs`**, **`/ctfd`**, **`/badges`**, **`/certificados`**, **`/openbadges`**, **`/evento`**, **`/eventos`** | **`GDGoC-UHU-Gateway`** | Redirecciones `HTTP 307` en `vercel.json`, redirección dinámica a Bevy en `middleware.js` |
-| **`https://gdguhu.com/openbadges/*`**, **`/cert/*`**, **`/api/badges/*`**, **`/.well-known/did.json`** | **[`GDGoC-UHU-OpenBadges`](https://github.com/arixlariel/GDGoC-UHU-OpenBadges)** | Proyecto Vercel independiente (`gdgoc-uhu-openbadges`) montado de forma transparente vía `rewrites` en `vercel.json` con namespace propio de assets (`/_astro-ob/*`) |
-| **`https://gdguhu.com/cybertrainer`** | **[`GDGoC-UHU-CyberTrainer`](https://github.com/arixlariel/GDGoC-UHU-CyberTrainer)** | Sistema de entrenamiento en CTFs mediante la competición, integrado vía una instancia altamente modificada del sistema CTFd junto a otras universidades |
+| **`https://gdguhu.com/`** | **`GDGoC-UHU-Gateway`** | Landing institucional en estilo oficial de Google, widget de Bevy y routing |
+| **`https://gdguhu.com/mantenimiento/*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de mantenimiento, respetando estilos |
+| **`https://gdguhu.com/404/*`** | **`GDGoC-UHU-Gateway`** | Páginas globales de error 404, respetando estilos |
+| **`https://gdguhu.com/comunidad`**, **`/bevy`**, **`/evento`**, **`/badges`**, **`/certificados`**, **`/ctf`**, **`/ctfs`**, **`/ctfd`**, **`/instagram`**, **`/ig`**, **`/linkedin`**, **`/in`** | **`GDGoC-UHU-Gateway`** | Redirecciones `HTTP 307` en `vercel.json`, redirección dinámica a Bevy en `middleware.js` |
+| **`https://gdguhu.com/openbadges/`**, **`/cert/*`**, **`/api/badges/*`**, **`/.well-known/did.json`** | **[`GDGoC-UHU-OpenBadges`](https://github.com/arixlariel/GDGoC-UHU-OpenBadges)** | Proyecto Vercel independiente con un sistema de emisión de certificados Open Badges 2.0 & 3.0 de **1EdTech Global** |
+| **`https://gdguhu.com/cybertrainer/`** | **[`GDGoC-UHU-CyberTrainer`](https://github.com/arixlariel/GDGoC-UHU-CyberTrainer)** | Sistema de entrenamiento en CTFs mediante la competición, integrado vía una instancia altamente modificada del sistema CTFd junto a otras universidades |
 
 ---
 
