@@ -6,10 +6,10 @@
  *     `http://origin-ctf.gdguhu.com` (CTFd en Hetzner) con reescritura segura de rutas,
  *     cookies, redirecciones, CSS, HTML y JSON.
  *  2. Protección automática de caída/mantenimiento en `/cybertrainer/*`: ante timeout
- *     (>12s), error de red o 502/503/504 del origen, sirve la página de mantenimiento
+ *     (>15s), error de red o 502/503/504 del origen, sirve la página de mantenimiento
  *     Cyber (HTTP 503) o JSON 503 para llamadas `/api/`.
  *  3. Modo mantenimiento global/por sección activable en segundos mediante la variable
- *     de entorno `MAINTENANCE_MODE` en Vercel (`all`, `hub`, `openbadges`, `cybertrainer`,
+ *     de entorno `MAINTENANCE_MODE` en Vercel (`all`, `gateway`, `openbadges`, `cybertrainer`,
  *     o combinados separados por coma), respetando siempre los estilos y candados:
  *      - `/` → estilo Google fijo con candado (`/mantenimiento/`).
  *      - `/openbadges/*` → tema guardado del usuario o candado del certificado concreto (`/mantenimiento/openbadges/`).
@@ -24,7 +24,7 @@ import { next } from '@vercel/functions';
 const PREFIX = '/cybertrainer';
 const UPSTREAM_ORIGIN = 'http://origin-ctf.gdguhu.com';
 const UPSTREAM_HOSTS = new Set(['origin-ctf.gdguhu.com', '188.245.96.96']);
-const UPSTREAM_TIMEOUT_MS = 12000;
+const UPSTREAM_TIMEOUT_MS = 15000;
 const BEVY_COMMUNITY_URL = 'https://gdg.community.dev/gdg-on-campus-huelva-university-huelva-spain/';
 const BEVY_UPCOMING_API_URL =
   'https://gdg.community.dev/api/event_slim/for_chapter/3520/' +
@@ -103,12 +103,19 @@ function parseMaintenanceScopes() {
   return scopes;
 }
 
-function hasMaintenanceBypass(request, url) {
-  const key = (process.env.MAINTENANCE_BYPASS_KEY || '').trim();
+function getMaintenanceBypassKey() {
+  return (process.env.MAINTENANCE_BYPASS_KEY || '').trim();
+}
+
+function hasQueryMaintenanceBypass(url, key) {
+  return Boolean(key && url.searchParams.get('bypass') === key);
+}
+
+function hasCookieMaintenanceBypass(request, key) {
   if (!key) return false;
-  if (url.searchParams.get('bypass') === key) return true;
+  const expected = `gdgoc_maint_bypass=${encodeURIComponent(key)}`;
   const cookie = request.headers.get('cookie') || '';
-  return cookie.split(';').some((part) => part.trim() === `gdgoc_maint_bypass=${key}`);
+  return cookie.split(';').some((part) => part.trim() === expected);
 }
 
 function inlineCyberMaintenanceHtml() {
@@ -423,17 +430,33 @@ export default async function middleware(request) {
 
   // 1. Modo mantenimiento global o por sección (variable MAINTENANCE_MODE en Vercel)
   const maintScopes = parseMaintenanceScopes();
-  if (maintScopes.size > 0 && !hasMaintenanceBypass(request, url)) {
-    const allMaint = maintScopes.has('all');
-    if (isCyber && (allMaint || maintScopes.has('cybertrainer'))) {
-      const isApi = url.pathname.startsWith(PREFIX + '/api/');
-      return renderMaintenanceResponse(url, 'cybertrainer', isApi);
-    }
-    if (isOpenBadges && (allMaint || maintScopes.has('openbadges'))) {
-      return renderMaintenanceResponse(url, 'openbadges', false);
-    }
-    if (isHub && (allMaint || maintScopes.has('hub'))) {
-      return renderMaintenanceResponse(url, 'hub', false);
+  if (maintScopes.size > 0) {
+    const bypassKey = getMaintenanceBypassKey();
+    if (hasQueryMaintenanceBypass(url, bypassKey)) {
+      if (request.method === 'GET' || request.method === 'HEAD') {
+        const cleanUrl = new URL(url.toString());
+        cleanUrl.searchParams.delete('bypass');
+        return new Response(null, {
+          status: 307,
+          headers: {
+            Location: cleanUrl.toString(),
+            'Set-Cookie': `gdgoc_maint_bypass=${encodeURIComponent(bypassKey)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=21600`,
+            'Cache-Control': 'no-store',
+          },
+        });
+      }
+    } else if (!hasCookieMaintenanceBypass(request, bypassKey)) {
+      const allMaint = maintScopes.has('all');
+      if (isCyber && (allMaint || maintScopes.has('cybertrainer'))) {
+        const isApi = url.pathname.startsWith(PREFIX + '/api/');
+        return renderMaintenanceResponse(url, 'cybertrainer', isApi);
+      }
+      if (isOpenBadges && (allMaint || maintScopes.has('openbadges'))) {
+        return renderMaintenanceResponse(url, 'openbadges', false);
+      }
+      if (isHub && (allMaint || maintScopes.has('gateway') || maintScopes.has('hub'))) {
+        return renderMaintenanceResponse(url, 'gateway', false);
+      }
     }
   }
 
