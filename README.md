@@ -37,22 +37,22 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
 ## 2. Tecnologías e Integraciones
 
 - **Cloudflare (DNS-only, Email Routing y DMARC)**
-  - Gestión autoritativa del dominio `gdguhu.com` en modo DNS-only, garantizando acceso directo sin interferencias de bloqueos de IP compartidas (La Liga)
-  - **Email Routing**: Redirige los envíos y respuestas a `certificados@gdguhu.com` directamente a la bandeja de `gdgoc.huelva@gmail.com`
+  - Gestión autoritativa del dominio `gdguhu.com` en modo DNS-only, garantizando acceso directo sin interferencias de bloqueos por IP compartidas (La Liga)
+  - **Email Routing**: Redirige los envíos y respuestas recibidos en `certificados@gdguhu.com` directamente a la bandeja de `gdgoc.huelva@gmail.com`
   - Registro **DMARC** (`_dmarc.gdguhu.com`) publicado en DNS para blindar la suplantación del dominio
 - **Vercel (Hosting, Multi-Zone Rewrites y Edge Routing Middleware)**
   - Despliegue atómico sobre la red Edge global de Vercel, con certificados SSL automáticos para `gdguhu.com` y redirección `308` desde `www.gdguhu.com`
-  - **`vercel.json`**: Define las redirecciones cortas `HTTP 307`, los `rewrites` multi-zone, las cabeceras de seguridad y la caché inmutable de 1 año para assets estáticos
+  - **`vercel.json`**: Define las redirecciones cortas `HTTP 307`, los `rewrites` Multi-Zone, las cabeceras de seguridad y la caché inmutable de 1 año para assets estáticos
   - **`middleware.js`** (`@vercel/functions`): Ejecuta el proxy inverso de `/cybertrainer/*`, la redirección en vivo de `/evento` hacia Bevy y el interruptor de modo mantenimiento global o por sección
   - **Vercel Web Analytics & Speed Insights**: Telemetría sin cookies (RGPD-friendly) y medición real de *Core Web Vitals* en el panel de `gdgoc-uhu-gateway` para todo `gdguhu.com`
 - **Astro 5, Tailwind CSS 4, Web Components y Bevy API**:
   - Sitios estáticos ultrarrápidos con estilos inline, efectos de inclinación 3D, sincronización en build y en vivo con la API pública de Bevy (`chapter_id = 3520`) y `sitemap.xml` unificado
-- **GitHub Actions (CI/CD, Cron Bevy y Monitor Uptime)**:
-  - Compilación, verificación de artefactos y despliegue automático a producción en cada `push` a `main`, además de sincronización programada de Bevy dos veces al día (`00:00` y `15:00 CET`).
-  - **Monitorización automática de caídas (`uptime-monitor.yml`)**: comprueba cada 30 minutos la disponibilidad de `/`, `/openbadges/`, `/.well-known/did.json`, `/api/badges/status/revocations.json` y `/cybertrainer/` (con 3 reintentos y anti-spam), avisando por correo mediante **Resend** (`monitor@gdguhu.com` → `gdgoc.huelva@gmail.com`) ante cualquier caída y al recuperarse el servicio.
-- **Resend (Correo transaccional autenticado con `@gdguhu.com`)**:
-  - Dominio `gdguhu.com` verificado en la región europea (`eu-west-1`) con registros **DKIM** (`resend._domainkey`), **SPF** (`send.gdguhu.com` MX/TXT) y verificación CNAME en Cloudflare DNS.
-  - Utilizado por el flujo automatizado de certificados para emitir correos oficiales desde `certificados@gdguhu.com` con `Reply-To` y copia oculta (`BCC`) a `gdgoc.huelva@gmail.com`.
+- **GitHub Actions (CI/CD, Cron Bevy y Monitor Uptime)**
+  - Compilación, verificación de artefactos y despliegue automático a producción en cada `push` a `main`, además de sincronización programada de Bevy dos veces al día (`00:00` y `15:00 CET`)
+  - **Monitor Uptime (`uptime-monitor.yml`)**: Comprueba cada 30 minutos la disponibilidad de los dominios principales (con 3 reintentos y anti-spam), avisando por correo a los organizadores (`monitor@gdguhu.com` → `gdgoc.huelva@gmail.com`) de cualquier caída y recuperación del servicio
+- **Resend (Correo transaccional autenticado)**
+  - Dominio `gdguhu.com` verificado en la región europea (`eu-west-1`) con registros **DKIM** (`resend._domainkey`), **SPF** (`send.gdguhu.com` MX/TXT) y verificación CNAME en Cloudflare DNS
+  - Utilizado por el flujo automatizado de certificados para emitir correos oficiales desde `certificados@gdguhu.com` con `Reply-To` y copia oculta (`BCC`) a `gdgoc.huelva@gmail.com`
 - **Open Graph (`1200×630` automatizado)**
   - Generación automática en cada build de tarjetas sociales PNG `1200×630` optimizadas (< 120 KB) mediante **Satori**, **Resvg (`@resvg/resvg-js`)**, **Plus Jakarta Sans** (`@fontsource`) y **Sharp**. Son compatibles con LinkedIn, WhatsApp, Telegram, Discord y Twitter (X)
 
