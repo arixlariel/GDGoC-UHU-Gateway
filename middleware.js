@@ -36,8 +36,6 @@ export const config = {
     '/',
     '/evento',
     '/evento/',
-    '/eventos',
-    '/eventos/',
     '/openbadges',
     '/openbadges/:path*',
     '/cert/:path*',
@@ -411,8 +409,8 @@ export default async function middleware(request) {
   const url = new URL(request.url);
   const cleanPath = url.pathname.replace(/\/+$/, '') || '/';
 
-  // Redirección inteligente /evento y /eventos -> próximo evento activo en Bevy (o comunidad si no hay ninguno)
-  if (cleanPath === '/evento' || cleanPath === '/eventos') {
+  // Redirección inteligente /evento -> próximo evento activo en Bevy (o comunidad si no hay ninguno)
+  if (cleanPath === '/evento') {
     return redirectToNextBevyEvent();
   }
 

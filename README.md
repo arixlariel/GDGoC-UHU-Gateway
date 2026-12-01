@@ -120,7 +120,7 @@ Todos los enlaces cortos devuelven **HTTP 307 temporal** para que ningún navega
 | `gdguhu.com/comunidad` · `gdguhu.com/bevy` | Página oficial de la comunidad en Bevy | Estático en `vercel.json` |
 | `gdguhu.com/ctf` · `gdguhu.com/ctfs` · `gdguhu.com/ctfd` | `https://gdguhu.com/cybertrainer/` | Estático en `vercel.json` |
 | `gdguhu.com/badges` · `gdguhu.com/certificados` · `gdguhu.com/openbadges` | `https://gdguhu.com/openbadges/` | Estático en `vercel.json` |
-| `gdguhu.com/evento` · `gdguhu.com/eventos` | Próximo evento activo en Bevy *(o comunidad si no hay ninguno)* | Dinámico en vivo en `middleware.js` |
+| `gdguhu.com/evento` | Próximo evento activo en Bevy *(o comunidad si no hay ninguno)* | Dinámico en vivo en `middleware.js` |
 
 ---
 
