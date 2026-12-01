@@ -45,14 +45,14 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
   - **`vercel.json`**: Define las redirecciones cortas `HTTP 307`, los `rewrites` Multi-Zone, las cabeceras de seguridad y la caché inmutable de 1 año para assets estáticos
   - **`middleware.js`** (`@vercel/functions`): Ejecuta el proxy inverso de `/cybertrainer/*`, la redirección en vivo de `/evento` hacia Bevy y el interruptor de modo mantenimiento global o por sección
   - **Vercel Web Analytics & Speed Insights**: Telemetría sin cookies (RGPD-friendly) y medición real de *Core Web Vitals* en el panel de `gdgoc-uhu-gateway` para todo `gdguhu.com`
-- **Astro 5, Tailwind CSS 4, Web Components y Bevy API**:
+- **Astro 5, Tailwind CSS 4, Web Components y Bevy API**
   - Sitios estáticos ultrarrápidos con estilos inline, efectos de inclinación 3D, sincronización en build y en vivo con la API pública de Bevy (`chapter_id = 3520`) y `sitemap.xml` unificado
-- **GitHub Actions (CI/CD, Cron Bevy y Monitor Uptime)**
-  - Compilación, verificación de artefactos y despliegue automático a producción en cada `push` a `main`, además de sincronización programada de Bevy dos veces al día (`00:00` y `15:00 CET`)
-  - **Monitor Uptime (`uptime-monitor.yml`)**: Comprueba cada 30 minutos la disponibilidad de los dominios principales (con 3 reintentos y anti-spam), avisando por correo a los organizadores (`monitor@gdguhu.com` → `gdgoc.huelva@gmail.com`) de cualquier caída y recuperación del servicio
 - **Resend (Correo transaccional autenticado)**
   - Dominio `gdguhu.com` verificado en la región europea (`eu-west-1`) con registros **DKIM** (`resend._domainkey`), **SPF** (`send.gdguhu.com` MX/TXT) y verificación CNAME en Cloudflare DNS
   - Utilizado por el flujo automatizado de certificados para emitir correos oficiales desde `certificados@gdguhu.com` con `Reply-To` y copia oculta (`BCC`) a `gdgoc.huelva@gmail.com`
+- **GitHub Actions (CI/CD, Cron Bevy y Monitor Uptime)**
+  - Compilación, verificación de artefactos y despliegue automático a producción en cada `push` a `main`, además de sincronización programada de Bevy dos veces al día (`00:00` y `15:00 CET`)
+  - **Monitor Uptime (`uptime-monitor.yml`)**: Comprueba cada 30 minutos la disponibilidad de los dominios principales (con 3 reintentos y anti-spam), avisando por correo a los organizadores (`monitor@gdguhu.com` → `gdgoc.huelva@gmail.com`) de cualquier caída y recuperación del servicio
 - **Open Graph (`1200×630` automatizado)**
   - Generación automática en cada build de tarjetas sociales PNG `1200×630` optimizadas (< 120 KB) mediante **Satori**, **Resvg (`@resvg/resvg-js`)**, **Plus Jakarta Sans** (`@fontsource`) y **Sharp**. Son compatibles con LinkedIn, WhatsApp, Telegram, Discord y Twitter (X)
 
