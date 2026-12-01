@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colores oficiales GDGoC (Google) */
+  --color-gdg-blue: #4285F4;
+  --color-gdg-blue-dark: #1A73E8;
+  --color-gdg-blue-tint: #E8F0FE;
+  --color-gdg-red: #EA4335;
+  --color-gdg-red-dark: #D93025;
+  --color-gdg-red-tint: #FCE8E6;
+  --color-gdg-yellow: #FBBC04;
+  --color-gdg-yellow-dark: #F9AB00;
+  --color-gdg-yellow-tint: #FEF7E0;
+  --color-gdg-green: #34A853;
+  --color-gdg-green-dark: #1E8E3E;
+  --color-gdg-green-tint: #E6F4EA;
+  --color-gdg-dark: #202124;
+  --color-gdg-gray: #5F6368;
+  --color-gdg-border: #DADCE0;
+  --color-gdg-surface: #F1F3F4;
+  --color-gdg-light: #F8F9FA;
+
+  /* Colores Universidad de Huelva */
+  --color-uhu-blue: #003366;
+  --color-uhu-gold: #C5A059;
+
+  /* Tipografías del ecosistema */
+  --font-sans: "Google Sans", "Plus Jakarta Sans", Roboto, system-ui, -apple-system, sans-serif;
+  --font-display: "Google Sans Display", "Google Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "Google Sans Mono", "JetBrains Mono", monospace;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}

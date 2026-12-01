@@ -1,4 +1,5 @@
 ---
+import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import { siteConfig, getFullUrl, getAssetUrl } from '@/config/site';
@@ -1568,94 +1569,9 @@ const defaultSchema = {
     </main>
     <Footer section={section} />
 
-    <!-- Global Theme Switcher Interactive Script -->
+    <!-- Delegated 3D Perspective Tilt Engine (Theme switcher lives in <theme-switcher> Web Component) -->
     <script is:inline>
       (function () {
-        const THEME_META = {
-          google: { icon: '🔵', label: 'Google' },
-          cyber: { icon: '⚡', label: 'Cyber' },
-          piscina: { icon: '🌊', label: 'Piscina' },
-          nieve: { icon: '❄️', label: 'Nieve' },
-          caramelos: { icon: '🍬', label: 'Caramelos' },
-        };
-
-        function updateThemeUI(theme) {
-          const meta = THEME_META[theme] || THEME_META.google;
-          const iconEl = document.getElementById('current-theme-icon');
-          const labelEl = document.getElementById('current-theme-label');
-          if (iconEl) iconEl.textContent = meta.icon;
-          if (labelEl) labelEl.textContent = meta.label;
-
-          document.querySelectorAll('[data-set-theme]').forEach((btn) => {
-            const t = btn.getAttribute('data-set-theme');
-            if (t === theme) {
-              btn.classList.add('ring-2', 'ring-current');
-            } else {
-              btn.classList.remove('ring-2', 'ring-current');
-            }
-          });
-        }
-
-        function applyTheme(theme, persist = true) {
-          document.documentElement.setAttribute('data-theme', theme);
-          if (persist) {
-            localStorage.setItem('gdgoc-uhu-theme', theme);
-          }
-          updateThemeUI(theme);
-          window.dispatchEvent(new CustomEvent('gdgoc-theme-change', { detail: { theme } }));
-        }
-
-        const currentTheme = document.documentElement.getAttribute('data-theme') || 'google';
-        const dynamicCertLock = document.documentElement.getAttribute('data-dynamic-cert-lock');
-        if (dynamicCertLock) {
-          const switcher = document.getElementById('theme-switcher-container');
-          if (switcher) {
-            const meta = THEME_META[dynamicCertLock] || THEME_META.google;
-            const lockedPill = document.createElement('div');
-            lockedPill.className =
-              'theme-pill-btn inline-flex items-center justify-center gap-2 h-[42px] px-[1.05rem] rounded-full text-[0.88rem] leading-none font-semibold transition-all duration-300 select-none cursor-default whitespace-nowrap';
-            lockedPill.title = 'Estilo fijo asignado a este certificado en su emisión';
-            lockedPill.innerHTML =
-              '<span class="text-base leading-none">' +
-              meta.icon +
-              '</span><span>' +
-              meta.label +
-              '</span><svg class="w-3.5 h-3.5 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-label="Estilo bloqueado"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>';
-            switcher.replaceWith(lockedPill);
-          }
-        }
-        updateThemeUI(currentTheme);
-
-        const menuBtn = document.getElementById('theme-menu-button');
-        const dropdown = document.getElementById('theme-dropdown-menu');
-        const chevron = document.getElementById('theme-chevron');
-
-        menuBtn?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isHidden = dropdown?.classList.contains('hidden');
-          if (isHidden) {
-            dropdown?.classList.remove('hidden');
-            chevron?.classList.add('rotate-180');
-          } else {
-            dropdown?.classList.add('hidden');
-            chevron?.classList.remove('rotate-180');
-          }
-        });
-
-        document.querySelectorAll('[data-set-theme]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const selected = btn.getAttribute('data-set-theme') || 'google';
-            applyTheme(selected, true);
-            dropdown?.classList.add('hidden');
-            chevron?.classList.remove('rotate-180');
-          });
-        });
-
-        document.addEventListener('click', () => {
-          dropdown?.classList.add('hidden');
-          chevron?.classList.remove('rotate-180');
-        });
-
         function initDelegatedTiltEngine() {
           if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           let activeCard = null;

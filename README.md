@@ -46,7 +46,8 @@ La plataforma web de GDGoC UHU está dividida en **tres repositorios desacoplado
   - **`middleware.js`** (`@vercel/functions`): Ejecuta el proxy inverso de `/cybertrainer/*`, la redirección en vivo de `/evento` hacia Bevy y el interruptor de modo mantenimiento global o por sección
   - **Vercel Web Analytics & Speed Insights**: Telemetría sin cookies (RGPD-friendly) y medición real de *Core Web Vitals* en el panel de `gdgoc-uhu-gateway` para todo `gdguhu.com`
 - **Astro 5, Tailwind CSS 4, Web Components y Bevy API**
-  - Sitios estáticos ultrarrápidos con estilos inline, efectos de inclinación 3D, sincronización en build y en vivo con la API pública de Bevy (`chapter_id = 3520`) y `sitemap.xml` unificado
+  - Sitios estáticos ultrarrápidos con estilos CSS-first inline (`@tailwindcss/vite`), Web Components nativos (`<theme-switcher>`, `<bevy-event-widget>`), efectos de inclinación 3D, sincronización en build y en vivo con la API pública de Bevy (`chapter_id = 3520`) y `sitemap.xml` unificado
+  - **Fuente única de verdad (SSOT) del shell compartido**: `Header.astro`, `Footer.astro`, `BaseLayout.astro` y `global.css` viven exclusivamente en este repositorio y `GDGoC-UHU-OpenBadges` los sincroniza automáticamente durante su compilación para mantener cero duplicación y *Zero CLS*
 - **GitHub Actions (CI/CD, Cron Bevy y Monitor Uptime)**
   - Compilación, verificación de artefactos y despliegue automático a producción en cada `push` a `main`, además de sincronización programada con Bevy dos veces al día (`00:00` y `15:00 CET`)
   - **Monitor Uptime (`uptime-monitor.yml`)**: Comprueba cada 30 minutos la disponibilidad de los dominios principales (con 3 reintentos y anti-spam), avisando por correo a los organizadores (`monitor@gdguhu.com` → `gdgoc.huelva@gmail.com`) de cualquier caída y recuperación del servicio
@@ -75,15 +76,17 @@ Gateway/
 │   └── check-uptime.mjs                 <-- Comprobación HTTP con reintentos, anti-spam y alertas Resend
 ├── src/
 │   ├── components/
-│   │   ├── Header.astro                 <-- Cabecera unificada con candados y selector de tema
-│   │   ├── Footer.astro                 <-- Pie institucional unificado en todo el ecosistema
+│   │   ├── Header.astro                 <-- Cabecera unificada (SSOT) con candados y `<theme-switcher>`
+│   │   ├── Footer.astro                 <-- Pie institucional unificado (SSOT) en todo el ecosistema
 │   │   └── MaintenanceCard.astro        <-- Tarjeta común para las 3 vistas de mantenimiento
 │   ├── config/
 │   │   └── site.ts                      <-- Configuración centralizada de rutas, redes y LinkedIn
 │   ├── layouts/
-│   │   └── BaseLayout.astro             <-- Layout maestro con 5 temas, SEO, Open Graph y print
+│   │   └── BaseLayout.astro             <-- Layout maestro (SSOT) con 5 temas, SEO, Open Graph y print
+│   ├── styles/
+│   │   └── global.css                   <-- Configuración CSS-first de Tailwind CSS 4 (`@theme`)
 │   ├── pages/
-│   │   ├── index.astro                  <-- Portada principal (https://gdguhu.com/) + evento Bevy
+│   │   ├── index.astro                  <-- Portada principal (https://gdguhu.com/) + `<bevy-event-widget>`
 │   │   ├── 404.astro                    <-- Página global 404 con buscador de certificados
 │   │   ├── sitemap.xml.ts               <-- Sitemap global (sincronizado con Open Badges)
 │   │   └── mantenimiento/
@@ -94,7 +97,7 @@ Gateway/
 │       └── bevyEvents.ts                <-- Cliente y formateador de eventos públicos de Bevy
 ├── middleware.js                        <-- Edge Middleware (proxy CTFd, /evento, mantenimiento)
 ├── vercel.json                          <-- Enlaces cortos 307, rewrites Multi-Zone y cabeceras
-├── astro.config.mjs                     <-- Configuración Astro estática
+├── astro.config.mjs                     <-- Configuración Astro 5 + `@tailwindcss/vite`
 └── package.json                         <-- Dependencias y script `npm run build`
 ```
 
@@ -105,7 +108,7 @@ Gateway/
 La portada [`https://gdguhu.com/`](https://gdguhu.com/) muestra automáticamente una tarjeta **«Próximo evento»** siempre que exista un evento futuro publicado en nuestro capítulo oficial de Bevy (`chapter_id = 3520`):
 
 - **Pre-renderizado automático (`00:00` y `15:00 CET`)**: el cron de `.github/workflows/deploy.yml` reconstruye la página dos veces al día para que cargue al instante sin saltos visuales (*Zero CLS*) y con el contenido indexable para buscadores.
-- **Refresco en tiempo real en navegador**: tras la carga inicial, un ligero script consulta directamente la API pública de Bevy (`cache: 'no-store'`), actualizando inmediatamente cambios de título, fecha o descripción y ocultando la tarjeta en cuanto el evento finaliza.
+- **Refresco en tiempo real en navegador (`<bevy-event-widget>`)**: Tras la carga inicial, el Web Component nativo `<bevy-event-widget>` consulta directamente la API pública de Bevy (`cache: 'no-store'`), actualizando inmediatamente cambios de título, fecha o descripción y ocultando la tarjeta en cuanto el evento finaliza.
 
 ---
 

@@ -92,13 +92,13 @@ const extraEventsCount = Math.max(0, upcomingEvents.length - 1);
         </div>
       </div>
 
-      <!-- Próximo Evento de Bevy (sincronizado automáticamente en build + refresco en vivo) -->
-      <div
+      <!-- Próximo Evento de Bevy (Web Component sobre HTML pre-renderizado en build + refresco en vivo) -->
+      <bevy-event-widget
         id="bevy-upcoming-slot"
         data-bevy-api={BEVY_UPCOMING_API_URL}
         data-community-url={siteConfig.communityUrl}
         data-event-end={nextEvent?.endDate || ''}
-        class:list={['w-full max-w-4xl', !nextEvent && 'hidden']}
+        class:list={['block w-full max-w-4xl', !nextEvent && 'hidden']}
       >
         <div
           data-tilt-max="1.2"
@@ -166,8 +166,8 @@ const extraEventsCount = Math.max(0, upcomingEvents.length - 1);
                 <p
                   id="bevy-event-desc"
                   class:list={[
-                    'mt-1.5 text-xs sm:text-sm theme-text-secondary leading-relaxed line-clamp-2 hidden sm:block',
-                    !nextEvent?.descriptionShort && '!hidden',
+                    'mt-1.5 text-xs sm:text-sm theme-text-secondary leading-relaxed line-clamp-2 hidden',
+                    Boolean(nextEvent?.descriptionShort) && 'sm:block',
                   ]}
                 >
                   {nextEvent?.descriptionShort || ''}
@@ -202,65 +202,106 @@ const extraEventsCount = Math.max(0, upcomingEvents.length - 1);
             </div>
           </div>
         </div>
-      </div>
+      </bevy-event-widget>
     </div>
   </section>
 
-  <script is:inline>
-    (function () {
-      const slot = document.getElementById('bevy-upcoming-slot');
-      if (!slot) return;
+  <script>
+    interface BevyApiEvent {
+      title?: string;
+      url?: string;
+      start_date?: string;
+      end_date?: string;
+      description_short?: string;
+      event_type_title?: string;
+      cropped_picture_url?: string;
+    }
 
-      const apiUrl = slot.getAttribute('data-bevy-api');
-      const currentEnd = slot.getAttribute('data-event-end');
-      if (currentEnd) {
-        const endTs = Date.parse(currentEnd);
-        if (!Number.isNaN(endTs) && endTs <= Date.now()) {
-          slot.classList.add('hidden');
+    function formatDateEs(startIso?: string, endIso?: string): string {
+      if (!startIso) return '';
+      const start = new Date(startIso);
+      if (Number.isNaN(start.getTime())) return '';
+      const tz = 'Europe/Madrid';
+      const dayFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: tz });
+      const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+      const isoDayFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz });
+      const startDay = dayFmt.format(start);
+      const startTime = timeFmt.format(start);
+      if (endIso) {
+        const end = new Date(endIso);
+        if (!Number.isNaN(end.getTime()) && isoDayFmt.format(start) !== isoDayFmt.format(end)) {
+          return `${startDay} – ${dayFmt.format(end)} · ${startTime} h`;
         }
       }
+      return `${startDay} · ${startTime} h`;
+    }
 
-      if (!apiUrl) return;
+    class BevyEventWidgetElement extends HTMLElement {
+      private controller: AbortController | null = null;
 
-      function formatDateEs(startIso, endIso) {
-        const start = new Date(startIso);
-        if (Number.isNaN(start.getTime())) return '';
-        const tz = 'Europe/Madrid';
-        const dayFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: tz });
-        const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: tz });
-        const isoDayFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz });
-        const startDay = dayFmt.format(start);
-        const startTime = timeFmt.format(start);
-        if (endIso) {
-          const end = new Date(endIso);
-          if (!Number.isNaN(end.getTime()) && isoDayFmt.format(start) !== isoDayFmt.format(end)) {
-            return startDay + ' – ' + dayFmt.format(end) + ' · ' + startTime + ' h';
+      connectedCallback() {
+        const currentEnd = this.getAttribute('data-event-end');
+        if (currentEnd) {
+          const endTs = Date.parse(currentEnd);
+          if (!Number.isNaN(endTs) && endTs <= Date.now()) {
+            this.classList.add('hidden');
           }
         }
-        return startDay + ' · ' + startTime + ' h';
+
+        const apiUrl = this.getAttribute('data-bevy-api');
+        if (!apiUrl) return;
+
+        this.controller?.abort();
+        this.controller = new AbortController();
+
+        fetch(apiUrl, {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+          signal: this.controller.signal,
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data: { results?: BevyApiEvent[] } | null) => {
+            if (!data || !Array.isArray(data.results)) return;
+            const now = Date.now();
+            const upcoming = data.results
+              .filter((ev) => {
+                if (!ev || !ev.title || !ev.url) return false;
+                const endTs = Date.parse(ev.end_date || ev.start_date || '');
+                return !Number.isNaN(endTs) && endTs > now;
+              })
+              .sort((a, b) => Date.parse(a.start_date || '') - Date.parse(b.start_date || ''));
+            this.renderEvent(upcoming);
+          })
+          .catch(() => {
+            // Mantener el estado pre-renderizado en build si Bevy no responde
+          });
       }
 
-      function renderEvent(upcoming) {
-        if (!upcoming || upcoming.length === 0) {
-          slot.classList.add('hidden');
+      disconnectedCallback() {
+        this.controller?.abort();
+      }
+
+      private renderEvent(upcoming: BevyApiEvent[]) {
+        if (!upcoming.length) {
+          this.classList.add('hidden');
           return;
         }
         const ev = upcoming[0];
-        const titleEl = document.getElementById('bevy-event-title');
-        const dateEl = document.getElementById('bevy-event-date');
-        const descEl = document.getElementById('bevy-event-desc');
-        const ctaEl = document.getElementById('bevy-event-cta');
-        const freeEl = document.getElementById('bevy-event-free');
-        const thumbWrap = document.getElementById('bevy-event-thumb-wrap');
-        const imgEl = document.getElementById('bevy-event-img');
-        const moreEl = document.getElementById('bevy-more-events');
+        const titleEl = this.querySelector<HTMLElement>('#bevy-event-title');
+        const dateEl = this.querySelector<HTMLElement>('#bevy-event-date');
+        const descEl = this.querySelector<HTMLElement>('#bevy-event-desc');
+        const ctaEl = this.querySelector<HTMLAnchorElement>('#bevy-event-cta');
+        const freeEl = this.querySelector<HTMLElement>('#bevy-event-free');
+        const thumbWrap = this.querySelector<HTMLElement>('#bevy-event-thumb-wrap');
+        const imgEl = this.querySelector<HTMLImageElement>('#bevy-event-img');
+        const moreEl = this.querySelector<HTMLAnchorElement>('#bevy-more-events');
 
         if (titleEl) titleEl.textContent = String(ev.title || '').trim();
         if (dateEl) dateEl.textContent = formatDateEs(ev.start_date, ev.end_date);
         if (descEl) {
           const desc = String(ev.description_short || '').trim();
           descEl.textContent = desc;
-          descEl.classList.toggle('!hidden', !desc);
+          descEl.classList.toggle('sm:block', Boolean(desc));
         }
         if (ctaEl && ev.url) ctaEl.setAttribute('href', String(ev.url));
         if (freeEl) {
@@ -280,37 +321,19 @@ const extraEventsCount = Math.max(0, upcomingEvents.length - 1);
         if (moreEl) {
           const extra = upcoming.length - 1;
           if (extra > 0) {
-            moreEl.textContent = '+' + extra + (extra > 1 ? ' eventos más ↗' : ' evento más ↗');
+            moreEl.textContent = `+${extra}${extra > 1 ? ' eventos más ↗' : ' evento más ↗'}`;
             moreEl.classList.remove('hidden');
           } else {
             moreEl.classList.add('hidden');
           }
         }
-        slot.setAttribute('data-event-end', String(ev.end_date || ev.start_date || ''));
-        slot.classList.remove('hidden');
+        this.setAttribute('data-event-end', String(ev.end_date || ev.start_date || ''));
+        this.classList.remove('hidden');
       }
+    }
 
-      fetch(apiUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' })
-        .then(function (r) {
-          return r.ok ? r.json() : null;
-        })
-        .then(function (data) {
-          if (!data || !Array.isArray(data.results)) return;
-          const now = Date.now();
-          const upcoming = data.results
-            .filter(function (ev) {
-              if (!ev || !ev.title || !ev.url) return false;
-              const endTs = Date.parse(ev.end_date || ev.start_date || '');
-              return !Number.isNaN(endTs) && endTs > now;
-            })
-            .sort(function (a, b) {
-              return Date.parse(a.start_date || '') - Date.parse(b.start_date || '');
-            });
-          renderEvent(upcoming);
-        })
-        .catch(function () {
-          // Mantener el estado pre-renderizado en build si Bevy no responde
-        });
-    })();
+    if (!customElements.get('bevy-event-widget')) {
+      customElements.define('bevy-event-widget', BevyEventWidgetElement);
+    }
   </script>
 </BaseLayout>

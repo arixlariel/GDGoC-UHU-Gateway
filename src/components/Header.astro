@@ -95,11 +95,13 @@ const brandSubtitle =
           </svg>
         </div>
       ) : (
-        <div class="relative" id="theme-switcher-container">
+        <theme-switcher class="relative block" id="theme-switcher-container">
           <button
             type="button"
             id="theme-menu-button"
             aria-expanded="false"
+            aria-haspopup="menu"
+            aria-controls="theme-dropdown-menu"
             class="theme-pill-btn inline-flex items-center justify-center gap-2 h-[42px] px-[1.05rem] rounded-full text-[0.88rem] leading-none font-semibold transition-all duration-300 cursor-pointer select-none whitespace-nowrap"
             title="Cambiar estilo visual de la página"
           >
@@ -113,10 +115,12 @@ const brandSubtitle =
           <!-- Dropdown Menu with the 5 Styles (No subtitles, Caramelos at the end) -->
           <div
             id="theme-dropdown-menu"
+            role="menu"
             class="hidden absolute right-0 mt-2 w-56 rounded-2xl p-2.5 pr-5 shadow-2xl border theme-dropdown-panel z-50 backdrop-blur-2xl transition-all"
           >
             <button
               type="button"
+              role="menuitem"
               data-set-theme="google"
               class="theme-option-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition-all cursor-pointer"
             >
@@ -126,6 +130,7 @@ const brandSubtitle =
 
             <button
               type="button"
+              role="menuitem"
               data-set-theme="cyber"
               class="theme-option-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition-all cursor-pointer mt-1"
             >
@@ -135,6 +140,7 @@ const brandSubtitle =
 
             <button
               type="button"
+              role="menuitem"
               data-set-theme="piscina"
               class="theme-option-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition-all cursor-pointer mt-1"
             >
@@ -144,6 +150,7 @@ const brandSubtitle =
 
             <button
               type="button"
+              role="menuitem"
               data-set-theme="nieve"
               class="theme-option-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition-all cursor-pointer mt-1"
             >
@@ -153,6 +160,7 @@ const brandSubtitle =
 
             <button
               type="button"
+              role="menuitem"
               data-set-theme="caramelos"
               class="theme-option-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold transition-all cursor-pointer mt-1"
             >
@@ -160,7 +168,7 @@ const brandSubtitle =
               <span>Caramelos</span>
             </button>
           </div>
-        </div>
+        </theme-switcher>
       )}
 
       <!-- Comunidad Button (oculto en móvil < 640px para no cortar el título superior; ya existe en el footer) -->
@@ -179,3 +187,132 @@ const brandSubtitle =
     </nav>
   </div>
 </header>
+
+<script>
+  type ThemeKey = 'google' | 'cyber' | 'piscina' | 'nieve' | 'caramelos';
+
+  const THEME_META: Record<ThemeKey, { icon: string; label: string }> = {
+    google: { icon: '🔵', label: 'Google' },
+    cyber: { icon: '⚡', label: 'Cyber' },
+    piscina: { icon: '🌊', label: 'Piscina' },
+    nieve: { icon: '❄️', label: 'Nieve' },
+    caramelos: { icon: '🍬', label: 'Caramelos' },
+  };
+
+  function isThemeKey(value: string | null): value is ThemeKey {
+    return value !== null && value in THEME_META;
+  }
+
+  class ThemeSwitcherElement extends HTMLElement {
+    private menuBtn: HTMLButtonElement | null = null;
+    private dropdown: HTMLElement | null = null;
+    private chevron: Element | null = null;
+    private iconEl: HTMLElement | null = null;
+    private labelEl: HTMLElement | null = null;
+    private boundInternal = false;
+
+    private onDocumentClick = (e: MouseEvent) => {
+      if (!this.contains(e.target as Node)) {
+        this.setOpen(false);
+      }
+    };
+
+    private onDocumentKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && this.dropdown && !this.dropdown.classList.contains('hidden')) {
+        this.setOpen(false);
+        this.menuBtn?.focus();
+      }
+    };
+
+    connectedCallback() {
+      const dynamicCertLock = document.documentElement.getAttribute('data-dynamic-cert-lock');
+      if (dynamicCertLock) {
+        const key: ThemeKey = isThemeKey(dynamicCertLock) ? dynamicCertLock : 'google';
+        const meta = THEME_META[key];
+        const lockedPill = document.createElement('div');
+        lockedPill.className =
+          'theme-pill-btn inline-flex items-center justify-center gap-2 h-[42px] px-[1.05rem] rounded-full text-[0.88rem] leading-none font-semibold transition-all duration-300 select-none cursor-default whitespace-nowrap';
+        lockedPill.title = 'Estilo fijo asignado a este certificado en su emisión';
+        lockedPill.innerHTML =
+          '<span class="text-base leading-none">' +
+          meta.icon +
+          '</span><span>' +
+          meta.label +
+          '</span><svg class="w-3.5 h-3.5 opacity-75 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-label="Estilo bloqueado"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>';
+        this.replaceWith(lockedPill);
+        return;
+      }
+
+      this.menuBtn = this.querySelector<HTMLButtonElement>('#theme-menu-button');
+      this.dropdown = this.querySelector<HTMLElement>('#theme-dropdown-menu');
+      this.chevron = this.querySelector('#theme-chevron');
+      this.iconEl = this.querySelector<HTMLElement>('#current-theme-icon');
+      this.labelEl = this.querySelector<HTMLElement>('#current-theme-label');
+
+      const rawTheme = document.documentElement.getAttribute('data-theme');
+      this.updateUI(isThemeKey(rawTheme) ? rawTheme : 'google');
+
+      if (!this.boundInternal) {
+        this.boundInternal = true;
+
+        this.menuBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isHidden = this.dropdown?.classList.contains('hidden') ?? true;
+          this.setOpen(isHidden);
+        });
+
+        this.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const raw = btn.getAttribute('data-set-theme');
+            const selected: ThemeKey = isThemeKey(raw) ? raw : 'google';
+            this.applyTheme(selected, true);
+            this.setOpen(false);
+          });
+        });
+      }
+
+      document.addEventListener('click', this.onDocumentClick);
+      document.addEventListener('keydown', this.onDocumentKeyDown);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('click', this.onDocumentClick);
+      document.removeEventListener('keydown', this.onDocumentKeyDown);
+    }
+
+    private setOpen(open: boolean) {
+      this.dropdown?.classList.toggle('hidden', !open);
+      this.chevron?.classList.toggle('rotate-180', open);
+      this.menuBtn?.setAttribute('aria-expanded', String(open));
+    }
+
+    private updateUI(theme: ThemeKey) {
+      const meta = THEME_META[theme] || THEME_META.google;
+      if (this.iconEl) this.iconEl.textContent = meta.icon;
+      if (this.labelEl) this.labelEl.textContent = meta.label;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+        const active = btn.getAttribute('data-set-theme') === theme;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-current', active);
+      });
+    }
+
+    private applyTheme(theme: ThemeKey, persist = true) {
+      document.documentElement.setAttribute('data-theme', theme);
+      if (persist) {
+        try {
+          localStorage.setItem('gdgoc-uhu-theme', theme);
+        } catch {
+          // Ignorar errores de almacenamiento privado
+        }
+      }
+      this.updateUI(theme);
+      window.dispatchEvent(new CustomEvent('gdgoc-theme-change', { detail: { theme } }));
+    }
+  }
+
+  if (!customElements.get('theme-switcher')) {
+    customElements.define('theme-switcher', ThemeSwitcherElement);
+  }
+</script>
