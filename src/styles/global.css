@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@source "../components/Header.astro";
+@source "../components/Footer.astro";
+@source "../layouts/BaseLayout.astro";
 
 @theme {
   /* Colores oficiales GDGoC (Google) */
